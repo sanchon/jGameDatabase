@@ -225,14 +225,18 @@
                                         th:data-game-title="${game.title}">
                                     <i class="fas fa-download"></i>
                                 </button>
-                                <a th:href="@{/games/delete/{id}(id=${game.id})}"
-                                   class="btn btn-outline-danger btn-sm"
-                                   th:data-confirm="#{wishlist.confirm.delete}"
-                                   onclick="return confirm(this.dataset.confirm)"
-                                   th:title="#{wishlist.btn.delete}">
+                                <button type="submit"
+                                        th:form="|delete-form-${game.id}|"
+                                        class="btn btn-outline-danger btn-sm"
+                                        th:data-confirm="#{wishlist.confirm.delete}"
+                                        onclick="return confirm(this.dataset.confirm)"
+                                        th:title="#{wishlist.btn.delete}">
                                     <i class="fas fa-trash"></i>
-                                </a>
+                                </button>
                             </div>
+                            <form th:id="|delete-form-${game.id}|"
+                                  th:action="@{/games/delete/{id}(id=${game.id})}"
+                                  method="post" class="d-none"></form>
                             <a th:if="${game.igdbSlug != null}"
                                th:href="@{'https://www.metacritic.com/game/' + ${game.metacriticSlug}}"
                                target="_blank"
