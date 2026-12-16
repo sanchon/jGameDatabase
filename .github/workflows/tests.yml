@@ -1,11 +1,11 @@
-# Tests en cada PR y en cada push a main. Es la red de seguridad para que las
+# Tests en cada PR y en cada push a master (la rama principal). Es la red de seguridad para que las
 # actualizaciones de Dependabot de bajo riesgo se integren solas (eslabón deps_update de srv3).
 name: Tests
 
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [master]
 
 permissions:
   contents: read

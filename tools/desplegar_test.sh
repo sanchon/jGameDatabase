@@ -23,5 +23,11 @@ comprobar "orden numérico, no alfabético"    v1.10.2 "$(siguiente_version patc
 comprobar "sin tags empieza en v0.0.1"       v0.0.1  "$(siguiente_version patch)"
 comprobar "ignora tags que no son vX.Y.Z"    v1.2.4  "$(siguiente_version patch v1.2.3 v1.10.1-rc1 x1.2.3)"
 
+TMPREPO="$(mktemp -d)"; trap 'rm -rf "$TMPREPO"' EXIT
+git -C "$TMPREPO" init -q -b otra && git -C "$TMPREPO" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base
+git -C "$TMPREPO" update-ref refs/remotes/origin/master HEAD
+git -C "$TMPREPO" symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/master
+comprobar "rama principal sale de origin/HEAD" master "$(cd "$TMPREPO" && rama_principal)"
+
 if (( FALLOS > 0 )); then echo "$FALLOS fallo(s)"; exit 1; fi
 echo "todos los tests pasan"

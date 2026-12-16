@@ -6,7 +6,7 @@
 #   tools/desplegar.sh --mayor         sube el primero (→ v2.0.0)
 #   tools/desplegar.sh --dry-run       calcula y enseña todo sin desplegar ni publicar
 #
-# Pasos: main limpio y al día, tests (Gradle en un contenedor JDK 21: srv3 no tiene Java),
+# Pasos: rama principal (master) limpia y al día, tests (Gradle en un contenedor JDK 21: srv3 no tiene Java),
 # guardar la imagen actual como jgamedatabase:anterior, construir con --pull y levantar con la
 # versión dentro, esperar a healthy y comprobar que /api/version devuelve esa versión y commit.
 # Solo entonces: tag anotado, push y release (el tag dispara además los workflows de Docker Hub
@@ -54,6 +54,11 @@ pasar_tests() {
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GRADLE_USER_HOME=/gradle \
         -v "$cache":/gradle -v "$PWD":/w -w /w \
         eclipse-temurin:21-jdk-jammy ./gradlew test --no-daemon -q
+}
+
+# Rama principal del remoto (este repo usa master), según origin/HEAD.
+rama_principal() {
+    git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's#^origin/##'
 }
 
 exigir() {
@@ -119,9 +124,11 @@ main() {
 
     info "Comprobando el repositorio"
     git fetch --quiet --tags origin
-    [[ "$(git rev-parse --abbrev-ref HEAD)" == main ]] || exigir "hay que estar en main (estás en $(git rev-parse --abbrev-ref HEAD))"
+    local rama; rama="$(rama_principal)"
+    [[ -n "$rama" ]] || falla "no se sabe la rama principal (git remote set-head origin -a)"
+    [[ "$(git rev-parse --abbrev-ref HEAD)" == "$rama" ]] || exigir "hay que estar en $rama (estás en $(git rev-parse --abbrev-ref HEAD))"
     [[ -z "$(git status --porcelain)" ]] || exigir "el árbol de trabajo no está limpio"
-    [[ "$(git rev-parse HEAD)" == "$(git rev-parse origin/main)" ]] || exigir "HEAD no coincide con origin/main (haz pull o push)"
+    [[ "$(git rev-parse HEAD)" == "$(git rev-parse "origin/$rama")" ]] || exigir "HEAD no coincide con origin/$rama (haz pull o push)"
 
     local commit version anterior
     commit="$(git rev-parse --short=7 HEAD)"
