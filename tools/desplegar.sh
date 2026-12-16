@@ -46,6 +46,16 @@ siguiente_version() {
     esac
 }
 
+# Tests con Gradle en un contenedor JDK 21, como el usuario actual. La caché va en una carpeta
+# del host (un volumen con nombre lo crea Docker como root y el usuario no podría escribir).
+pasar_tests() {
+    local cache="${GRADLE_CACHE:-$HOME/.cache/jgamedatabase-gradle}"
+    mkdir -p "$cache"
+    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GRADLE_USER_HOME=/gradle \
+        -v "$cache":/gradle -v "$PWD":/w -w /w \
+        eclipse-temurin:21-jdk-jammy ./gradlew test --no-daemon -q
+}
+
 exigir() {
     if [[ "$DRY_RUN" == 1 ]]; then printf 'AVISO (dry-run): %s\n' "$*"; else falla "$*"; fi
 }
@@ -129,9 +139,7 @@ main() {
     fi
 
     info "Pasando los tests (Gradle en eclipse-temurin:21-jdk-jammy)"
-    docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GRADLE_USER_HOME=/gradle \
-        -v jgamedatabase-gradle:/gradle -v "$PWD":/w -w /w \
-        eclipse-temurin:21-jdk-jammy ./gradlew test --no-daemon -q
+    pasar_tests
 
     if docker image inspect "$IMAGEN:local" >/dev/null 2>&1; then
         docker tag "$IMAGEN:local" "$IMAGEN:anterior"
