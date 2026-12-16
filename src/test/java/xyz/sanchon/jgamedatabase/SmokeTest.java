@@ -31,7 +31,7 @@ class SmokeTest {
         mockMvc.perform(get("/api/version"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ok"))
-                .andExpect(jsonPath("$.version").value("sin-version"));
+                .andExpect(jsonPath("$.version").value("MUTACION-debe-fallar"));
     }
 
     @Test
