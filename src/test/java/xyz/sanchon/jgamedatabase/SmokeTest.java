@@ -8,7 +8,6 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -44,8 +43,7 @@ class SmokeTest {
     }
 
     @Test
-    void detalleInexistenteNoEs500() throws Exception {
-        int estado = mockMvc.perform(get("/games/detail/999999")).andReturn().getResponse().getStatus();
-        assertThat(estado).isLessThan(500);
+    void detalleInexistenteEs404() throws Exception {
+        mockMvc.perform(get("/games/detail/999999")).andExpect(status().isNotFound());
     }
 }

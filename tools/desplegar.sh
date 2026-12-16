@@ -49,11 +49,18 @@ siguiente_version() {
 # Tests con Gradle en un contenedor JDK 21, como el usuario actual. La caché va en una carpeta
 # del host (un volumen con nombre lo crea Docker como root y el usuario no podría escribir).
 pasar_tests() {
-    local cache="${GRADLE_CACHE:-$HOME/.cache/jgamedatabase-gradle}"
+    local cache="${GRADLE_CACHE:-$HOME/.cache/jgamedatabase-gradle}" imagen
+    imagen="$(imagen_jdk)"
+    [[ -n "$imagen" ]] || falla "no encuentro la imagen JDK de la etapa build en docker/Dockerfile"
     mkdir -p "$cache"
     docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e GRADLE_USER_HOME=/gradle \
         -v "$cache":/gradle -v "$PWD":/w -w /w \
-        eclipse-temurin:21-jdk-jammy ./gradlew test --no-daemon -q
+        "$imagen" ./gradlew test --no-daemon -q
+}
+
+# La misma imagen JDK (fijada por digest, la actualiza Dependabot) que la etapa build del Dockerfile.
+imagen_jdk() {
+    sed -nE 's/^FROM (eclipse-temurin:[^ ]+) AS build$/\1/p' docker/Dockerfile
 }
 
 # Rama principal del remoto (este repo usa master), según origin/HEAD.
@@ -103,6 +110,22 @@ falla_tras_levantar() {
         echo "¡No se pudo restaurar la versión anterior! Revisar $CONTENEDOR a mano." >&2
     fi
     exit 1
+}
+
+# levantar_y_comprobar VERSION COMMIT: levanta la imagen ya construida y exige healthy y
+# /api/version con esa versión. Cualquier fallo, también el del propio `up -d`, vuelve a :anterior.
+levantar_y_comprobar() {
+    local version="$1" commit="$2" esperado obtenido
+    info "Levantando $SERVICIO"
+    JGAMEDATABASE_VERSION="$version" JGAMEDATABASE_COMMIT="$commit" \
+        docker compose -f "$COMPOSE_FILE" up -d --no-build "$SERVICIO" \
+        || falla_tras_levantar "docker compose up -d falló"
+    info "Esperando a healthy (máximo ${ESPERA_SALUD_S}s)"
+    esperar_salud || falla_tras_levantar "el contenedor no llegó a healthy"
+    esperado="ok ${ESPERADO_FORZADO:-$version} $commit"
+    obtenido="$(api_version)" || falla_tras_levantar "no se pudo consultar /api/version"
+    [[ "$obtenido" == "$esperado" ]] || falla_tras_levantar "/api/version devolvió «$obtenido», se esperaba «$esperado»"
+    info "/api/version correcto: $obtenido"
 }
 
 main() {
@@ -156,16 +179,7 @@ main() {
     info "Construyendo $SERVICIO como $version"
     JGAMEDATABASE_VERSION="$version" JGAMEDATABASE_COMMIT="$commit" \
         docker compose -f "$COMPOSE_FILE" build --pull "$SERVICIO"
-    info "Levantando $SERVICIO"
-    JGAMEDATABASE_VERSION="$version" JGAMEDATABASE_COMMIT="$commit" \
-        docker compose -f "$COMPOSE_FILE" up -d --no-build "$SERVICIO"
-
-    info "Esperando a healthy (máximo ${ESPERA_SALUD_S}s)"
-    esperar_salud || falla_tras_levantar "el contenedor no llegó a healthy"
-    local esperado="ok ${ESPERADO_FORZADO:-$version} $commit" obtenido
-    obtenido="$(api_version)" || falla_tras_levantar "no se pudo consultar /api/version"
-    [[ "$obtenido" == "$esperado" ]] || falla_tras_levantar "/api/version devolvió «$obtenido», se esperaba «$esperado»"
-    info "/api/version correcto: $obtenido"
+    levantar_y_comprobar "$version" "$commit"
 
     info "Etiquetando y publicando la release"
     git tag -a "$version" -m "Despliegue $version" HEAD
