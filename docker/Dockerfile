@@ -49,5 +49,15 @@ ENV IGDB_CLIENT_SECRET=
 ENV GGDEALS_API_KEY=
 ENV GGDEALS_REGION=es
 
+# Versión desplegada (la fija tools/desplegar.sh; /api/version la devuelve). Al final para no
+# invalidar la caché de las capas anteriores en cada despliegue.
+ARG APP_VERSION=sin-version
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8080/api/version || exit 1
+
 # Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]

@@ -5,7 +5,10 @@ plugins {
 }
 
 group = 'xyz.sanchon'
-version = '1.1.3'
+// La versión la pone quien construye: release.yml pasa -Pversion=<tag sin v>. Sin ella, versión de desarrollo.
+if (version == 'unspecified') {
+    version = '0.0.0-dev'
+}
 description = 'jGameDatabase'
 
 java {
