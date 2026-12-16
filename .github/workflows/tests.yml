@@ -1,0 +1,26 @@
+# Tests en cada PR y en cada push a main. Es la red de seguridad para que las
+# actualizaciones de Dependabot de bajo riesgo se integren solas (eslabón deps_update de srv3).
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+      - name: Gradle test
+        run: ./gradlew test --no-daemon
+      - name: Tests de tools/desplegar.sh
+        run: bash tools/desplegar_test.sh
