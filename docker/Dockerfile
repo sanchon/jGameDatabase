@@ -1,5 +1,5 @@
 # Stage 1: Build the application using Gradle
-FROM eclipse-temurin:21-jdk-jammy AS build
+FROM eclipse-temurin:21-jdk-jammy@sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1 AS build
 WORKDIR /app
 
 # Copy the Gradle wrapper and configuration files
@@ -21,7 +21,7 @@ COPY src src
 RUN ./gradlew clean bootJar -x test --no-daemon
 
 # Stage 2: Create the production image
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f
 WORKDIR /app
 
 # Create a non-root user for better security in production
@@ -48,6 +48,16 @@ ENV IGDB_CLIENT_ID=
 ENV IGDB_CLIENT_SECRET=
 ENV GGDEALS_API_KEY=
 ENV GGDEALS_REGION=es
+
+# Versión desplegada (la fija tools/desplegar.sh; /api/version la devuelve). Al final para no
+# invalidar la caché de las capas anteriores en cada despliegue.
+ARG APP_VERSION=sin-version
+ARG APP_COMMIT=
+ENV APP_VERSION=${APP_VERSION} \
+    APP_COMMIT=${APP_COMMIT}
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+  CMD curl -fsS http://127.0.0.1:8080/api/version || exit 1
 
 # Run the application
 ENTRYPOINT ["java", "-jar", "app.jar"]

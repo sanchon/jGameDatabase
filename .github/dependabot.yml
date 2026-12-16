@@ -1,0 +1,30 @@
+# Dependabot: actualizaciones semanales. Las minor/patch van agrupadas en un PR («menores»)
+# que el eslabón deps_update de srv3 integra y despliega solo si los tests pasan; las mayores
+# van sueltas, pi las revisa y decide Hugo. Diseño: repo microserver,
+# docs/superpowers/specs/2026-12-16-actualizar-dependencias-design.md
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule: {interval: weekly, day: monday, timezone: Europe/Madrid}
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: "docker"
+    directory: "/docker"
+    schedule: {interval: weekly, day: monday, timezone: Europe/Madrid}
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        patterns: ["*"]
+        update-types: [minor, patch]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule: {interval: weekly, day: monday, timezone: Europe/Madrid}
+    open-pull-requests-limit: 5
+    groups:
+      menores:
+        patterns: ["*"]
+        update-types: [minor, patch]
