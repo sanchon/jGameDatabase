@@ -151,7 +151,7 @@ jobs:
           path: dist/
 
       - name: Publicar Release en GitHub
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           name: jGameDatabase v${{ needs.build-jar.outputs.version }}
           tag_name: ${{ github.ref_type == 'tag' && github.ref_name || format('v{0}', inputs.version) }}
