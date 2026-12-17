@@ -1,5 +1,5 @@
 # Stage 1: Build the application using Gradle
-FROM eclipse-temurin:21-jdk-jammy@sha256:22f88be5b263ffcbe2e2d70eeea13478a6010736146194f0bfb7f68d91d5bbf1 AS build
+FROM eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS build
 WORKDIR /app
 
 # Copy the Gradle wrapper and configuration files
@@ -21,8 +21,14 @@ COPY src src
 RUN ./gradlew clean bootJar -x test --no-daemon
 
 # Stage 2: Create the production image
-FROM eclipse-temurin:21-jre-jammy@sha256:c49679030e6d840bd2ec87f6f0fe4bef44f788db4b80128c2b09f71563aa1a7f
+FROM eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
 WORKDIR /app
+
+# La imagen noble del JRE no trae curl (lo usa el HEALTHCHECK). Parches del SO al construir:
+# reconstruir_locales de srv3 reconstruye cada domingo con --pull.
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
 
 # Create a non-root user for better security in production
 RUN groupadd -r spring && useradd -r -g spring spring

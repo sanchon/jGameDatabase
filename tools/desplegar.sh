@@ -6,7 +6,7 @@
 #   tools/desplegar.sh --mayor         sube el primero (→ v2.0.0)
 #   tools/desplegar.sh --dry-run       calcula y enseña todo sin desplegar ni publicar
 #
-# Pasos: rama principal (master) limpia y al día, tests (Gradle en un contenedor JDK 21: srv3 no tiene Java),
+# Pasos: rama principal (master) limpia y al día, tests (Gradle en un contenedor JDK (el de la etapa build del Dockerfile): srv3 no tiene Java),
 # guardar la imagen actual como jgamedatabase:anterior, construir con --pull y levantar con la
 # versión dentro, esperar a healthy y comprobar que /api/version devuelve esa versión y commit.
 # Solo entonces: tag anotado, push y release (el tag dispara además los workflows de Docker Hub
@@ -46,7 +46,7 @@ siguiente_version() {
     esac
 }
 
-# Tests con Gradle en un contenedor JDK 21, como el usuario actual. La caché va en una carpeta
+# Tests con Gradle en un contenedor JDK (el de la etapa build del Dockerfile), como el usuario actual. La caché va en una carpeta
 # del host (un volumen con nombre lo crea Docker como root y el usuario no podría escribir).
 pasar_tests() {
     local cache="${GRADLE_CACHE:-$HOME/.cache/jgamedatabase-gradle}" imagen
@@ -168,7 +168,7 @@ main() {
         exit 0
     fi
 
-    info "Pasando los tests (Gradle en eclipse-temurin:21-jdk-jammy)"
+    info "Pasando los tests (Gradle en el JDK de docker/Dockerfile)"
     pasar_tests
 
     if docker image inspect "$IMAGEN:local" >/dev/null 2>&1; then

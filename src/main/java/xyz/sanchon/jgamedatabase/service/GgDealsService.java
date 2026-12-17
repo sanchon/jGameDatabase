@@ -1,7 +1,7 @@
 package xyz.sanchon.jgamedatabase.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +15,6 @@ import xyz.sanchon.jgamedatabase.dto.GgDealsPriceEntry;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -115,9 +114,7 @@ public class GgDealsService {
                     log.warn("GG.deals API success=false or data is not an object for ids={}", idsParam);
                     continue;
                 }
-                Iterator<String> names = dataNode.fieldNames();
-                while (names.hasNext()) {
-                    String key = names.next();
+                for (String key : dataNode.propertyNames()) {
                     JsonNode val = dataNode.get(key);
                     if (val == null || val.isNull()) {
                         continue;
