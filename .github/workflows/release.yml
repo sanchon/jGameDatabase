@@ -31,7 +31,7 @@ jobs:
 
       - uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
           cache: gradle
 
@@ -78,7 +78,7 @@ jobs:
     steps:
       - uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: '25'
           distribution: 'temurin'
 
       - uses: actions/download-artifact@v8
@@ -175,7 +175,7 @@ jobs:
 
             ---
 
-            ### Alternativa: solo JAR (requiere Java 21+)
+            ### Alternativa: solo JAR (requiere Java 25+)
             ```bash
             java -Dspring.profiles.active=portable -jar jGameDatabase.jar
             ```

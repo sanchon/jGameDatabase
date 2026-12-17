@@ -1,6 +1,6 @@
 # Contexto del Proyecto: jGameDatabase
 
-Aplicación web (Spring Boot 3.2 / Java 21 / Thymeleaf / H2) para gestionar una colección
+Aplicación web (Spring Boot 4.2 / Java 25 / Thymeleaf / H2) para gestionar una colección
 personal de videojuegos: colección, deseados, búsqueda IGDB, precios GG.deals, importación
 por lotes, notas Markdown, CSV import/export y modo portable (jpackage) o Docker.
 
@@ -15,7 +15,7 @@ No dupliques información aquí: mantenla en su documento de referencia y consú
 
 ## Reglas rápidas para agentes
 
-* JDK 21 obligatorio (toolchain Gradle). Usar `./gradlew` / `gradlew.bat`.
+* JDK 25 obligatorio (toolchain Gradle). Usar `./gradlew` / `gradlew.bat`.
 * Antes de tocar la estructura de paquetes, servicios o endpoints, revisa y actualiza
   `CLAUDE.md` en el mismo cambio para que no quede desactualizado.
 * Los secretos (IGDB, GG.deals) van en `application-local.properties` (git-ignored),

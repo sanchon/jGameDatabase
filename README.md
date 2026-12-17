@@ -12,7 +12,7 @@ Choose the one that best fits your case:
 |--------|----------|-----------|
 | [Portable executable](#1-portable-executable-recommended-for-end-users) | Nothing | Using on your PC without installing anything |
 | [Docker](#2-docker) | Docker | Servers or those already using containers |
-| [From source code](#3-from-source-code-for-developers) | JDK 21 + Git | Development and customization |
+| [From source code](#3-from-source-code-for-developers) | JDK 25 + Git | Development and customization |
 
 ### 1. Portable executable (recommended for end users)
 
@@ -63,7 +63,7 @@ Available at **http://localhost:8080**. Credentials can also be entered from the
 
 ### 3. From source code (for developers)
 
-Requires **JDK 21** and **Git**.
+Requires **JDK 25** and **Git**.
 
 ```bash
 git clone <repository-url>
@@ -96,7 +96,7 @@ External API credentials can be configured via `application-local.properties`, e
 
 ## Requirements
 
-- **JDK 21** (recommended; the project declares a Java 21 toolchain in Gradle).
+- **JDK 25** (recommended; the project declares a Java 25 toolchain in Gradle).
 - **Git** (optional, to clone the repository).
 - Internet connection for IGDB, GG.deals, and the public Steam search API.
 
@@ -254,7 +254,7 @@ java -jar build/libs/jGameDatabase-1.1.3.jar
 ## Development
 
 - **Hot reload**: Spring DevTools is included as a development dependency; it reloads on code changes according to IDE configuration.
-- **Gradle JVM**: if the IDE fails to sync Gradle, explicitly assign **JDK 21** as the Gradle JVM.
+- **Gradle JVM**: if the IDE fails to sync Gradle, explicitly assign **JDK 25** as the Gradle JVM.
 - **H2 inspection**: while the app is running use the web console (`/h2-console`); if the app is stopped you can open the file directly from IntelliJ (see [Connecting from IntelliJ](#connecting-from-intellij-database-plugin-or-another-external-client) section).
 
 ---
@@ -359,7 +359,7 @@ Docker files are in the **`docker/`** directory:
 
 | File | Description |
 |------|-------------|
-| `docker/Dockerfile` | Multi-stage build (JDK 21 → JRE, non-root user, volume for H2) |
+| `docker/Dockerfile` | Multi-stage build (JDK 25 → JRE, non-root user, volume for H2) |
 | `docker/docker-compose.yml` | Production-ready composition |
 | `.dockerignore` | In the root (the build context is always the project root) |
 
