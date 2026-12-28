@@ -1,5 +1,5 @@
 # Stage 1: Build the application using Gradle
-FROM eclipse-temurin:25-jdk-noble@sha256:0538ad255ad3893e3598b0b46f0314ae258481d483428c28f0ec3743602ac210 AS build
+FROM eclipse-temurin:25-jdk-noble@sha256:4b8048a40721206a8880e8cd3a6a699fb3d94be4afb5c8ff587bbd8b303149a1 AS build
 WORKDIR /app
 
 # Copy the Gradle wrapper and configuration files
@@ -21,7 +21,7 @@ COPY src src
 RUN ./gradlew clean bootJar -x test --no-daemon
 
 # Stage 2: Create the production image
-FROM eclipse-temurin:25-jre-noble@sha256:4d4dcd22a86e89648ddee73ca484ae307df38d26c33a7475fe0b0458d2da2c0e
+FROM eclipse-temurin:25-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb
 WORKDIR /app
 
 # La imagen noble del JRE no trae curl (lo usa el HEALTHCHECK). Parches del SO al construir:
